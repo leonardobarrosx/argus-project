@@ -269,6 +269,42 @@
   pointer-events: none;
 }
 
+/* ---------- ia e integrações ---------- */
+.lp-pick {
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.08);
+  transition: border-color 250ms ease, box-shadow 250ms ease, transform 250ms var(--ease-out);
+}
+.lp-pick:hover {
+  border-color: #bbcfff;
+  transform: translateY(-1px);
+}
+.lp-pick.is-on {
+  border-color: #1769ff;
+  box-shadow: 0 0 0 3px rgba(23, 105, 255, 0.12), 0 20px 40px -28px rgba(0, 31, 92, 0.5);
+}
+.lp-pick:focus-visible {
+  border-radius: 16px !important;
+}
+.lp-ai-badge {
+  background: linear-gradient(135deg, #1769ff, #5a85ff 55%, #8db0ff);
+  background-size: 200% 200%;
+  animation: lp-shimmer 6s ease-in-out infinite;
+}
+@keyframes lp-shimmer {
+  50% {
+    background-position: 100% 100%;
+  }
+}
+.lp-ai-glow {
+  position: absolute;
+  inset: 8% -6% -6% 8%;
+  border-radius: 40px;
+  background: radial-gradient(60% 60% at 60% 50%, rgba(23, 105, 255, 0.22), transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
 /* ---------- roles ---------- */
 .lp-role,
 .lp-sec {

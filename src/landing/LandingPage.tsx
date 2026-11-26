@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, BadgeCheck, Boxes, Building2, ChevronDown, ClipboardList, Eye, FileSpreadsheet, FlaskConical,
-  Glasses, KeyRound, Landmark, Lock, Menu, MessageCircle, Printer, Receipt, ScrollText, ShieldCheck,
-  ShoppingCart, Stethoscope, UserCog, Users, Wrench, X,
+  Glasses, KeyRound, Landmark, Lock, Menu, MessageCircle, Plug, Printer, Receipt, ScrollText, ShieldCheck,
+  ShoppingCart, Sparkles, Stethoscope, UserCog, Users, Webhook, Wrench, X,
 } from 'lucide-react'
 import { useReveal } from './useReveal'
 import './landing.css'
@@ -14,6 +14,7 @@ const REPO = 'https://github.com/leonardobarrosx/argus-project'
 const NAV = [
   { href: '#fluxo', label: 'Como funciona' },
   { href: '#recursos', label: 'Recursos' },
+  { href: '#ia', label: 'IA e integrações' },
   { href: '#seguranca', label: 'Segurança' },
   { href: '#perguntas', label: 'Perguntas' },
 ]
@@ -76,7 +77,7 @@ const FEATURES: Feature[] = [
 
 const ROLES = [
   { icon: Building2, role: 'Proprietário', access: 'Tudo, inclusive cadastrar gerentes.' },
-  { icon: UserCog, role: 'Gerente', access: 'Tudo, exceto gerenciar proprietários e gerentes.' },
+  { icon: UserCog, role: 'Gerente', access: 'Tudo, com IA e integrações, exceto gerenciar proprietários e gerentes.' },
   { icon: Receipt, role: 'Vendedor e atendente', access: 'PDV, caixa, pacientes, receitas e laboratório.' },
   { icon: Stethoscope, role: 'Optometrista', access: 'Pacientes, receitas, abertura de OS e laboratório.' },
   { icon: Wrench, role: 'Montador', access: 'Avançar OS no laboratório e consultar estoque.' },
@@ -87,6 +88,8 @@ const SECURITY = [
   { icon: KeyRound, title: 'Sessão curta e rotativa', text: 'Token de acesso de 15 minutos só em memória e refresh token rotacionado a cada uso, em cookie httpOnly.' },
   { icon: ClipboardList, title: 'Trilha de auditoria', text: 'Toda movimentação de estoque guarda quem fez, quando e por quê, com saldo fiscal, gerencial e físico.' },
   { icon: ShieldCheck, title: 'Perfis e limites', text: 'Permissão por perfil em cada rota da API, limite de requisições e CORS por lista de origens.' },
+  { icon: Plug, title: 'Chaves de API com escopo', text: 'O banco guarda só o hash da chave. Cada uma tem permissões por recurso, validade, limite próprio e pode ser revogada.' },
+  { icon: Webhook, title: 'Webhooks assinados', text: 'Assinatura HMAC-SHA256 em cada entrega, segredo cifrado no banco e bloqueio de endereços internos.' },
 ]
 
 const FAQ = [
@@ -94,6 +97,8 @@ const FAQ = [
   { q: 'Como funciona o teste grátis?', a: 'Você cria a conta da ótica com seu e-mail e usa tudo por 14 dias. Depois pode convidar a equipe com o perfil de cada um.' },
   { q: 'Colaborador sem acesso ao sistema conta nas comissões?', a: 'Sim. Um colaborador pode existir sem login e ainda aparecer em equipe e no relatório de comissões.' },
   { q: 'O que acontece se eu cancelar uma venda?', a: 'A gerência cancela a venda, os produtos voltam ao estoque, as OS geradas são canceladas e os recebimentos voltam para a receber.' },
+  { q: 'O assistente de IA pode mudar alguma coisa no sistema?', a: 'Não. Ele só lê, numa transação somente leitura e apenas com os dados da sua ótica. Quem decide e lança é sempre a equipe.' },
+  { q: 'Consigo ligar o Argus à minha loja virtual ou ao meu ERP?', a: 'Sim. A gerência cria chaves de API com as permissões que cada sistema precisa e cadastra webhooks para ser avisada de vendas, OS, estoque baixo e contas.' },
   { q: 'Meus dados ficam separados de outras óticas?', a: 'Ficam. O isolamento é feito no próprio banco com Row Level Security, e a API usa um usuário de banco sem permissão para ignorar essa regra.' },
 ]
 
@@ -184,7 +189,7 @@ function Hero() {
             Da receita à entrega, sua ótica <span className="lp-focus text-brand-500">em foco.</span>
           </h1>
           <p className="lp-in mt-6 max-w-xl text-[17px] leading-relaxed text-slate-600 sm:text-lg" style={{ ['--d' as string]: '160ms' }}>
-            PDV que monta os óculos com armação, lente e receita, laboratório, estoque auditado, caixa e financeiro. Tudo conectado, no navegador.
+            PDV que monta os óculos com armação, lente e receita, laboratório, estoque auditado, caixa e financeiro. Com assistente de IA e API aberta, tudo no navegador.
           </p>
           <div className="lp-in mt-8 flex flex-wrap items-center gap-3" style={{ ['--d' as string]: '240ms' }}>
             <a href={SIGNUP} className="lp-btn-primary group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px]">
@@ -216,12 +221,13 @@ function Hero() {
         </div>
       </div>
 
-      <ul className="mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden border-y border-slate-200/80 bg-slate-200/80 sm:mt-24 md:grid-cols-4" data-reveal>
+      <ul className="mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden border-y border-slate-200/80 bg-slate-200/80 sm:mt-24 md:grid-cols-5 [&>li:last-child]:col-span-2 md:[&>li:last-child]:col-span-1" data-reveal>
         {[
           { icon: Glasses, t: 'Óculos montados no PDV' },
           { icon: FlaskConical, t: 'OS do laboratório' },
           { icon: Boxes, t: 'Estoque com auditoria' },
           { icon: Landmark, t: 'Caixa e DRE' },
+          { icon: Sparkles, t: 'Assistente de IA' },
         ].map(({ icon: Icon, t }) => (
           <li key={t} className="flex items-center gap-3 bg-[#f6f8fc] px-4 py-5 text-sm font-semibold text-slate-700 sm:px-6">
             <Icon className="h-4 w-4 shrink-0 text-brand-500" /> {t}
@@ -336,6 +342,79 @@ function Features() {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  )
+}
+
+const AI_POINTS = [
+  'Pergunte em português: o que comprar, o que vendeu, quem está com receita vencendo',
+  'Consulta vendas, estoque, laboratório, financeiro, caixa, pacientes e fornecedores',
+  'Só leitura, sempre dentro da sua ótica, com histórico das conversas',
+  'Escolha o modelo e o nível de análise e acompanhe o consumo do mês',
+]
+
+const INTEGRATION_POINTS = [
+  { icon: KeyRound, t: 'API v1 com chaves', d: 'Pacientes, catálogo, estoque, OS, vendas e financeiro para a loja virtual, o BI ou a planilha.' },
+  { icon: Webhook, t: 'Webhooks em tempo real', d: 'Venda, OS mudando de etapa, estoque baixo e contas avisam outro sistema na hora, com reenvio.' },
+]
+
+function AiAndIntegrations() {
+  const [view, setView] = useState<'ia' | 'api' | 'hooks'>('ia')
+  const shots = [
+    { id: 'ia' as const, img: '/landing/09-assistente-ia.webp', alt: 'Assistente de IA do Argus respondendo uma sugestão de compra com tabela e recomendações' },
+    { id: 'api' as const, img: '/landing/07-chaves-api.webp', alt: 'Tela de chaves de API do Argus com permissões, último uso e chave revogada' },
+    { id: 'hooks' as const, img: '/landing/08-webhooks.webp', alt: 'Tela de webhooks do Argus com eventos e última entrega' },
+  ]
+  return (
+    <section id="ia" className="scroll-mt-20 py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHead kicker="IA e integrações" title="Pergunte para a ótica. Conecte o resto." text="Um assistente que lê os números da ótica e responde em segundos, e uma API para os outros sistemas conversarem com o Argus." />
+
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="space-y-4" data-reveal>
+            <button type="button" onClick={() => setView('ia')} aria-pressed={view === 'ia'}
+              className={`lp-pick w-full rounded-2xl border p-6 text-left ${view === 'ia' ? 'is-on' : ''}`}>
+              <span className="flex items-center gap-3">
+                <span className="lp-ai-badge grid h-10 w-10 place-items-center rounded-xl text-white"><Sparkles className="h-5 w-5" /></span>
+                <span>
+                  <b className="block text-[17px] font-bold text-slate-900">Assistente de IA</b>
+                  <span className="text-[13px] text-slate-500">Com o Claude, da Anthropic</span>
+                </span>
+              </span>
+              <ul className="mt-5 space-y-2.5">
+                {AI_POINTS.map(p => (
+                  <li key={p} className="flex gap-2.5 text-[14px] text-slate-600"><BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" /> {p}</li>
+                ))}
+              </ul>
+            </button>
+            {INTEGRATION_POINTS.map(({ icon: Icon, t, d }, i) => {
+              const id = i === 0 ? 'api' as const : 'hooks' as const
+              return (
+                <button key={t} type="button" onClick={() => setView(id)} aria-pressed={view === id}
+                  className={`lp-pick flex w-full gap-4 rounded-2xl border p-5 text-left ${view === id ? 'is-on' : ''}`}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-5 w-5" /></span>
+                  <span>
+                    <b className="block text-[15px] font-bold text-slate-900">{t}</b>
+                    <span className="text-[13.5px] leading-relaxed text-slate-500">{d}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="relative lg:sticky lg:top-24" data-reveal>
+            <div className="lp-ai-glow" aria-hidden />
+            <div className="relative">
+              {shots.map(x => (
+                <div key={x.id} className={`lp-shot ${x.id === view ? 'is-on' : ''}`} aria-hidden={x.id !== view}>
+                  <BrowserFrame src={x.img} alt={x.alt} />
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-center text-[12px] text-slate-400">Telas do Argus com a ótica de demonstração.</p>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -476,6 +555,7 @@ export default function LandingPage() {
         <Hero />
         <Flow />
         <Features />
+        <AiAndIntegrations />
         <Roles />
         <Security />
         <Faq />
