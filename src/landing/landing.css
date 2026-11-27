@@ -151,38 +151,215 @@
   }
 }
 
-.lp-chip {
+/* logo mark in the hero: the eye sits in a white tile with two rings that
+   open like an iris adjusting focus */
+.lp-mark {
+  border: 1px solid rgba(23, 105, 255, 0.14);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 22px 44px -20px rgba(23, 105, 255, 0.55);
+}
+.lp-mark-img {
+  animation: lp-blink 6s ease-in-out 1.6s infinite;
+  transform-origin: center;
+}
+@keyframes lp-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+.lp-mark-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid rgba(23, 105, 255, 0.35);
+  opacity: 0;
+  animation: lp-ring 3.6s var(--ease-out) 0.8s infinite;
+  pointer-events: none;
+}
+.lp-mark-ring-2 {
+  animation-delay: 2.6s;
+}
+@keyframes lp-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+/* mockup stage: desktop window, phone in front, balloons around */
+.lp-stage-logo {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  width: 78%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  opacity: 0.06;
+  pointer-events: none;
+}
+.lp-stage-logo img {
+  width: 100%;
+  height: 100%;
+}
+.lp-phone {
+  z-index: 5;
+  animation: lp-float 9s ease-in-out 0.4s infinite;
+}
+.lp-phone-body {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 6px solid #0b1220;
+  background: #0b1220;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.18),
+    0 40px 70px -30px rgba(0, 31, 92, 0.55),
+    0 16px 30px -18px rgba(0, 31, 92, 0.35);
+}
+.lp-phone-body img {
+  border-radius: 21px;
+}
+.lp-phone-notch {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  z-index: 1;
+  width: 30%;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #0b1220;
+}
+@media (max-width: 639px) {
+  .lp-phone-body {
+    border-width: 4px;
+    border-radius: 20px;
+  }
+  .lp-phone-body img {
+    border-radius: 16px;
+  }
+  .lp-phone-notch {
+    top: 4px;
+    height: 8px;
+  }
+}
+
+/* balloons: the wrapper pops in once, the bubble then floats */
+.lp-balloon-wrap {
+  opacity: 0;
+  transform: translateY(10px) scale(0.85);
+  animation: lp-pop 700ms var(--ease-out) forwards;
+  animation-delay: var(--bd, 900ms);
+}
+@keyframes lp-pop {
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lp-balloon {
+  position: relative;
+  display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px 10px 10px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
+  padding: 9px 14px 9px 9px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow: 0 18px 40px -18px rgba(0, 31, 92, 0.4);
+  box-shadow: 0 20px 40px -18px rgba(0, 31, 92, 0.42);
   backdrop-filter: blur(8px);
-  font-size: 12px;
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
+  animation: lp-float 7s ease-in-out infinite;
+  animation-delay: calc(var(--bd, 0ms) + 700ms);
 }
-.lp-chip b {
+.lp-balloon::after {
+  /* the balloon's tail */
+  content: '';
+  position: absolute;
+  left: 22px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  transform: rotate(45deg);
+  border-bottom-right-radius: 3px;
+}
+.lp-balloon-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+}
+.lp-balloon.is-resolve .lp-balloon-icon {
+  background: #ecfdf5;
+  color: #059669;
+}
+.lp-balloon.is-quality .lp-balloon-icon {
+  background: #eef4ff;
+  color: #1769ff;
+}
+.lp-balloon em {
   display: block;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.lp-balloon.is-resolve em {
+  color: #059669;
+}
+.lp-balloon.is-quality em {
+  color: #1769ff;
+}
+.lp-balloon b {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
   font-weight: 700;
   color: #0f172a;
 }
-.lp-chip small {
+.lp-balloon small {
   display: block;
-  font-size: 11px;
+  font-size: 11.5px;
   color: #64748b;
 }
-.lp-float-a {
-  animation: lp-float 7s ease-in-out infinite;
-}
-.lp-float-b {
-  animation: lp-float 8s ease-in-out 1.2s infinite;
-}
-.lp-float-c {
-  padding: 8px 14px;
-  animation: lp-float 6s ease-in-out 0.6s infinite;
+@media (max-width: 639px) {
+  .lp-balloon {
+    gap: 8px;
+    padding: 7px 11px 7px 7px;
+    border-radius: 13px;
+  }
+  .lp-balloon-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .lp-balloon b {
+    font-size: 12px;
+  }
+  .lp-balloon small {
+    display: none;
+  }
 }
 @keyframes lp-float {
   0%,
@@ -417,6 +594,10 @@
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+  .lp-balloon-wrap {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .lp-snellen-row {
     filter: none !important;

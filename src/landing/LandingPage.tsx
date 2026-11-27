@@ -131,22 +131,22 @@ function Header() {
     <header className={`lp-header fixed inset-x-0 top-0 z-50 ${scrolled || open ? 'is-scrolled' : ''}`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Seções">
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Seções">
           {NAV.map(n => (
             <a key={n.href} href={n.href} className="lp-navlink text-sm font-medium text-slate-600 hover:text-slate-900">{n.label}</a>
           ))}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <a href={APP} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Entrar</a>
           <a href={SIGNUP} className="lp-btn-primary rounded-full px-4 py-2 text-sm">Testar grátis</a>
         </div>
-        <button type="button" className="-mr-2 rounded-lg p-2 text-slate-700 md:hidden" aria-expanded={open} aria-controls="lp-mobile-nav"
+        <button type="button" className="-mr-2 rounded-lg p-2 text-slate-700 lg:hidden" aria-expanded={open} aria-controls="lp-mobile-nav"
           aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(o => !o)}>
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {open && (
-        <div id="lp-mobile-nav" className="border-t border-slate-200/70 bg-white px-4 pb-5 pt-2 md:hidden">
+        <div id="lp-mobile-nav" className="border-t border-slate-200/70 bg-white px-4 pb-5 pt-2 lg:hidden">
           <nav className="flex flex-col" aria-label="Seções">
             {NAV.map(n => (
               <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="border-b border-slate-100 py-3 text-[15px] font-medium text-slate-700">{n.label}</a>
@@ -176,16 +176,66 @@ function BrowserFrame({ src, alt, className = '', eager = false }: { src: string
   )
 }
 
+type Balloon = { kind: 'resolve' | 'quality'; icon: typeof Glasses; title: string; text: string; pos: string; delay: number; mobile?: boolean }
+
+/* Balloons around the hero mockups: what Argus fixes in the shop's routine
+   ("Resolve") and how it is built ("Qualidade"). Every claim maps to a real
+   feature of the app. */
+const BALLOONS: Balloon[] = [
+  { kind: 'resolve', icon: ScrollText, title: 'Receita vencendo vira retorno', text: 'O painel avisa quem chamar', pos: 'left-0 top-0 xl:-left-[4%]', delay: 900, mobile: true },
+  { kind: 'quality', icon: ShieldCheck, title: 'Dados isolados por ótica', text: 'Bloqueio no próprio banco', pos: 'right-0 top-[6%] xl:-right-[2%]', delay: 1150 },
+  { kind: 'resolve', icon: Boxes, title: 'Estoque que fecha', text: 'Toda baixa fica auditada', pos: 'left-[38%] top-[33%]', delay: 1400 },
+  { kind: 'resolve', icon: FlaskConical, title: 'Adeus OS no caderno', text: 'Do pedido à retirada', pos: 'right-0 top-[44%] sm:top-[56%] xl:-right-[5%]', delay: 1650, mobile: true },
+  { kind: 'quality', icon: Sparkles, title: 'Assistente de IA', text: 'Pergunte sobre vendas e estoque', pos: 'right-[4%] bottom-0 sm:left-[36%] sm:right-auto sm:-bottom-[2%]', delay: 1900, mobile: true },
+]
+
+function HeroStage() {
+  return (
+    <div className="lp-in lp-stage relative mx-auto w-full max-w-[660px] pb-14 pl-[13%] pt-16 sm:pb-16 sm:pt-20 lg:max-w-none lg:pl-[12%] xl:-mr-28" style={{ ['--d' as string]: '200ms' }}>
+      <div className="lp-stage-logo" aria-hidden><img src="/argus-logo.svg" alt="" /></div>
+      <BrowserFrame src="/landing/01-visao-geral.webp" alt="Painel de visão geral do Argus com faturamento, produção e alertas" eager className="lp-tilt relative" />
+      <div className="lp-phone absolute bottom-4 left-0 w-[33%] max-w-[200px] sm:w-[28%]">
+        <div className="lp-phone-body">
+          <span className="lp-phone-notch" aria-hidden />
+          <img src="/landing/m-laboratorio.webp" alt="Laboratório do Argus no celular, com as OS em produção e prontas" width={600} height={1298} loading="eager" decoding="async" className="block h-auto w-full" />
+        </div>
+      </div>
+      {BALLOONS.map(({ kind, icon: Icon, title, text, pos, delay, mobile }) => (
+        <div key={title} className={`lp-balloon-wrap absolute z-10 ${pos} ${mobile ? 'flex' : 'hidden sm:flex'}`} style={{ ['--bd' as string]: `${delay}ms` }}>
+          <div className={`lp-balloon is-${kind}`}>
+            <span className="lp-balloon-icon"><Icon className="h-4 w-4" /></span>
+            <span>
+              <em>{kind === 'resolve' ? 'Resolve' : 'Qualidade'}</em>
+              <b>{title}</b>
+              <small>{text}</small>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Hero() {
   return (
     <section className="lp-hero relative overflow-hidden pt-28 sm:pt-32">
       <div className="lp-hero-glow" aria-hidden />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:gap-10">
         <div>
-          <p className="lp-in inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600 shadow-sm" style={{ ['--d' as string]: '0ms' }}>
-            <span className="lp-pulse h-1.5 w-1.5 rounded-full bg-brand-500" /> Gestão para óticas · 14 dias grátis
-          </p>
-          <h1 className="lp-in mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-950 sm:text-6xl lg:text-[4.1rem]" style={{ ['--d' as string]: '80ms' }}>
+          <div className="lp-in flex items-center gap-4 sm:gap-5" style={{ ['--d' as string]: '0ms' }}>
+            <span className="lp-mark relative grid h-16 w-16 shrink-0 place-items-center rounded-[22px] bg-white sm:h-[76px] sm:w-[76px]">
+              <span className="lp-mark-ring" aria-hidden />
+              <span className="lp-mark-ring lp-mark-ring-2" aria-hidden />
+              <img src="/argus-logo.svg" alt="" width={48} height={48} className="lp-mark-img relative h-10 w-10 sm:h-12 sm:w-12" />
+            </span>
+            <div>
+              <p className="text-[1.9rem] font-extrabold leading-none tracking-[0.2em] text-slate-950 sm:text-[2.35rem]">ARGUS</p>
+              <p className="mt-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
+                <span className="lp-pulse h-1.5 w-1.5 rounded-full bg-brand-500" /> Gestão para óticas
+              </p>
+            </div>
+          </div>
+          <h1 className="lp-in mt-8 text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-slate-950 sm:text-6xl lg:text-[4.1rem]" style={{ ['--d' as string]: '80ms' }}>
             Da receita à entrega, sua ótica <span className="lp-focus text-brand-500">em foco.</span>
           </h1>
           <p className="lp-in mt-6 max-w-xl text-[17px] leading-relaxed text-slate-600 sm:text-lg" style={{ ['--d' as string]: '160ms' }}>
@@ -200,25 +250,11 @@ function Hero() {
             </a>
           </div>
           <p className="lp-in mt-5 text-sm text-slate-500" style={{ ['--d' as string]: '300ms' }}>
-            Já usa o Argus? <a href={APP} className="font-semibold text-brand-600 underline-offset-4 hover:underline">Entrar</a>
+            14 dias grátis para testar. Já usa o Argus? <a href={APP} className="font-semibold text-brand-600 underline-offset-4 hover:underline">Entrar</a>
           </p>
         </div>
 
-        <div className="lp-in relative lg:-mr-24" style={{ ['--d' as string]: '200ms' }}>
-          <BrowserFrame src="/landing/01-visao-geral.webp" alt="Painel de visão geral do Argus com faturamento, produção e alertas" eager className="lp-tilt" />
-          <div className="lp-chip lp-float-a absolute -left-3 top-[18%] hidden sm:flex" aria-hidden>
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><Glasses className="h-4 w-4" /></span>
-            <span><b>OS-1469 pronta</b><small>Carla Mendes · avisar retirada</small></span>
-          </div>
-          <div className="lp-chip lp-float-b absolute -bottom-5 left-[12%] hidden sm:flex" aria-hidden>
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand-600"><ScrollText className="h-4 w-4" /></span>
-            <span><b>Receita válida</b><small>Pedro Costa · até 01/11/2027</small></span>
-          </div>
-          <div className="lp-chip lp-float-c absolute -top-4 right-[8%] hidden sm:flex lg:right-[30%]" aria-hidden>
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span><b>Caixa aberto</b></span>
-          </div>
-        </div>
+        <HeroStage />
       </div>
 
       <ul className="mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-px overflow-hidden border-y border-slate-200/80 bg-slate-200/80 sm:mt-24 md:grid-cols-5 [&>li:last-child]:col-span-2 md:[&>li:last-child]:col-span-1" data-reveal>
